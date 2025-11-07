@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stopwatch Web App</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    /* ===== RESET ===== */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #007bff, #00c6ff);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      color: #333;
+    }
+
+    /* ===== CONTAINER ===== */
+    .container {
+      background: #fff;
+      padding: 40px 30px;
+      border-radius: 20px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+      text-align: center;
+      width: 90%;
+      max-width: 420px;
+      transition: transform 0.3s ease;
+    }
+    .container:hover { transform: translateY(-5px); }
+
+    h1 {
+      font-size: 2rem;
+      font-weight: 600;
+      color: #007bff;
+      margin-bottom: 20px;
+    }
+
+    /* ===== TIME DISPLAY ===== */
+    .time {
+      font-size: 2.8rem;
+      font-weight: 600;
+      margin: 20px 0;
+      color: #333;
+      letter-spacing: 2px;
+    }
+
+    /* ===== BUTTONS ===== */
+    .buttons {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin: 20px 0;
+    }
+
+    button {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .start { background: #28a745; color: #fff; }
+    .pause { background: #ffc107; color: #333; }
+    .reset { background: #dc3545; color: #fff; }
+    .lap { background: #17a2b8; color: #fff; }
+
+    button:hover { opacity: 0.9; transform: translateY(-2px); }
+
+    /* ===== LAPS ===== */
+    .laps {
+      margin-top: 25px;
+      text-align: left;
+      max-height: 200px;
+      overflow-y: auto;
+      border-top: 1px solid #eee;
+      padding-top: 10px;
+    }
+
+    .laps p {
+      background: #f8f9fa;
+      margin: 5px 0;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+
+    /* ===== FOOTER ===== */
+    footer {
+      margin-top: 25px;
+      color: #fff;
+      font-size: 0.9rem;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 480px) {
+      .time { font-size: 2.2rem; }
+      button { font-size: 0.9rem; padding: 8px 14px; }
+      .container { padding: 30px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>⏱ Stopwatch</h1>
+    <div class="time" id="display">00:00:00</div>
+
+    <div class="buttons">
+      <button class="start" id="startBtn">Start</button>
+      <button class="pause" id="pauseBtn">Pause</button>
+      <button class="lap" id="lapBtn">Lap</button>
+      <button class="reset" id="resetBtn">Reset</button>
+    </div>
+
+    <div class="laps" id="laps"></div>
+  </div>
+
+  <footer>© 2025 Stopwatch Web App | Built by Satyam Das</footer>
+
+  <script>
+    let [hours, minutes, seconds] = [0, 0, 0];
+    let timer = null;
+    let running = false;
+
+    const display = document.getElementById('display');
+    const laps = document.getElementById('laps');
+
+    function updateDisplay() {
+      const h = String(hours).padStart(2, '0');
+      const m = String(minutes).padStart(2, '0');
+      const s = String(seconds).padStart(2, '0');
+      display.textContent = `${h}:${m}:${s}`;
+    }
+
+    function stopwatch() {
+      seconds++;
+      if (seconds === 60) {
+        seconds = 0;
+        minutes++;
+        if (minutes === 60) {
+          minutes = 0;
+          hours++;
+        }
+      }
+      updateDisplay();
+    }
+
+    document.getElementById('startBtn').addEventListener('click', () => {
+      if (!running) {
+        timer = setInterval(stopwatch, 1000);
+        running = true;
+      }
+    });
+
+    document.getElementById('pauseBtn').addEventListener('click', () => {
+      clearInterval(timer);
+      running = false;
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      clearInterval(timer);
+      [hours, minutes, seconds] = [0, 0, 0];
+      updateDisplay();
+      laps.innerHTML = '';
+      running = false;
+    });
+
+    document.getElementById('lapBtn').addEventListener('click', () => {
+      if (running) {
+        const lapTime = display.textContent;
+        const lap = document.createElement('p');
+        lap.textContent = `Lap ${laps.children.length + 1}: ${lapTime}`;
+        laps.prepend(lap);
+      }
+    });
+
+    updateDisplay();
+  </script>
+</body>
+</html>
